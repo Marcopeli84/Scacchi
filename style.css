@@ -1,0 +1,46 @@
+:root{--bg:#2b211b;--card:#3a2d24;--card2:#4a3a2e;--tx:#f5ede3;--mu:#c3b2a0;--acc:#e0a458;--ok:#8fce7a;--ko:#ff8a75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:10px 12px 40px}
+button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid #6a5443;border-radius:10px;padding:10px 14px;cursor:pointer}
+button.primario{background:var(--acc);border-color:var(--acc);color:#2b1a08;font-weight:600}
+button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header h1{font-size:1.25rem;margin:0}
+.indietro{font-size:1.4rem;line-height:1;padding:6px 14px}
+header.home{display:block;text-align:center;margin:28px 0 22px}
+header.home h1{font-size:2.2rem}header.home p{margin:0;color:var(--mu)}
+.menu,.lista,.righe{display:flex;flex-direction:column;gap:10px}
+.menu{max-width:460px;margin:auto}
+.menu button,.righe button{text-align:left;display:flex;flex-direction:column}
+.menu button{padding:16px;background:var(--card)}
+.menu b{font-size:1.1rem}
+span,.nota,footer{color:var(--mu)}
+.menu span,.righe span{font-size:.9rem}
+footer{font-size:.75rem;text-align:center;margin-top:30px}
+.lista button{display:flex;align-items:center;gap:12px;background:var(--card);text-align:left}
+.lista svg{width:36px;height:36px;background:#e8d3ae;border-radius:6px}
+.lista i{margin-left:auto;font-style:normal}
+.gioco{display:grid;gap:12px}
+@media(min-width:760px){.gioco{grid-template-columns:minmax(0,520px) 1fr;align-items:start}}
+.board{display:block;width:100%;max-width:min(520px,78vh);margin:auto;aspect-ratio:1;border-radius:6px;touch-action:manipulation;user-select:none}
+.chiara{fill:#efd9b5}.scura{fill:#b58863}
+.ultima{fill:#f6e05e;opacity:.45}.sel{fill:#3fa34d;opacity:.55}.scacco{fill:#e53e3e;opacity:.6}
+.punto{fill:#1d4d24;opacity:.45}.preda{fill:none;stroke:#1d4d24;stroke-width:3;opacity:.55}
+.coord{font-size:8px;font-weight:700}.suScura{fill:#efd9b5}.suChiara{fill:#96704f}
+.stella{font-size:26px}
+.freccia{opacity:.8;pointer-events:none}.freccia line{stroke:#1f8f4e;stroke-width:7;stroke-linecap:round}.freccia polygon{fill:#1f8f4e}
+.maestro{background:var(--card);border-radius:12px;padding:12px 14px}
+.maestro p{margin:.4em 0}.maestro ul{margin:.3em 0;padding-left:1.2em}
+.maestro #dopo:not(:empty){border-bottom:1px solid #6a5443;padding-bottom:8px;margin-bottom:8px}
+.azioni{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.voto.ottima,.voto.buona{color:var(--ok)}.voto.errore,.voto.grave{color:var(--ko)}.voto.imprecisa{color:var(--acc)}
+.livello{background:var(--card2);border-radius:8px;padding:8px}
+.esito{font-size:1.2rem;font-weight:700}
+.mosse{font-size:.8rem;color:var(--mu);max-height:4.5em;overflow:auto}
+.stato{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem;margin-bottom:8px}
+.pensa{color:var(--mu);font-style:italic}
+.scelte{max-width:520px;margin:auto}.scelte h2{font-size:1rem;margin:18px 0 8px}
+.scelte label{display:block;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-width:48px}
+#via{width:100%;margin-top:22px;font-size:1.1rem}
