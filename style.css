@@ -29,6 +29,8 @@ footer{font-size:.75rem;text-align:center;margin-top:30px}
 .punto{fill:#1d4d24;opacity:.45}.preda{fill:none;stroke:#1d4d24;stroke-width:3;opacity:.55}
 .coord{font-size:8px;font-weight:700}.suScura{fill:#efd9b5}.suChiara{fill:#96704f}
 .stella{font-size:26px}
+.avversaria line{stroke:#d9480f}.avversaria polygon{fill:#d9480f}.avversaria{opacity:.55}
+.preso{pointer-events:none}
 .freccia{opacity:.8;pointer-events:none}.freccia line{stroke:#1f8f4e;stroke-width:7;stroke-linecap:round}.freccia polygon{fill:#1f8f4e}
 .maestro{background:var(--card);border-radius:12px;padding:12px 14px}
 .maestro p{margin:.4em 0}.maestro ul{margin:.3em 0;padding-left:1.2em}

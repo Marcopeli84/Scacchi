@@ -6,6 +6,9 @@ import * as C from './coach.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
+// durata delle animazioni in millisecondi
+const LENTA = 1800, MIA = 600, PAUSA = 900;
+const attesa = ms => new Promise(ok => setTimeout(ok, ms));
 const testo = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 const AIUTI = [
@@ -172,11 +175,20 @@ function riprendi() {
   }
   const registra = () => { P.mosse = g.history({ verbose: true }).map(m => m.lan); S.partita = P; salva(); };
   const comandi = (extra = []) => azioni([...extra,
+    ...(g.history().length && g.turn() === P.io ? [['🔁 Rivedi mossa', rivediMossa]] : []),
     ['↶ Annulla', annulla], ['🏳 Abbandona', () => { if (confirm('Abbandonare la partita?')) chiudi('Hai abbandonato.'); }]]);
+
+  // Ripete lentamente l'ultima mossa dell'avversario.
+  function rivediMossa() {
+    board.anima(g.history({ verbose: true }).at(-1), LENTA, true);
+    disegna();
+    $('#sc').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
 
   function annulla() {
     if (!g.history().length) return;
     token++;
+    board.ferma();
     g.undo();
     if (g.turn() !== P.io && g.history().length) g.undo();
     sel = null; freccia = null; finita = false; registra(); dico('#dopo', '');
@@ -272,6 +284,7 @@ function riprendi() {
     const fenPrima = g.fen(), t = token, inCorso = analisi, con = consiglio, aiutata = svelata;
     const m = g.move(mossa);
     ultima = [m.from, m.to]; freccia = null; sel = null;
+    board.anima(m, MIA);
     registra(); disegna();
     dico('#prima', ''); azioni([]);
     if (!maestro) return turno();
@@ -303,7 +316,7 @@ function riprendi() {
     if (grave && S.aiuto < 5 && !g.isGameOver()) {
       // fermati: si può riprovare
       return azioni([
-        ['↶ Riprova', () => { token++; g.undo(); registra(); const h = g.history({ verbose: true }).at(-1); ultima = h ? [h.from, h.to] : null; dico('#dopo', ''); turno(); }, 'primario'],
+        ['↶ Riprova', () => { token++; board.ferma(); g.undo(); registra(); const h = g.history({ verbose: true }).at(-1); ultima = h ? [h.from, h.to] : null; dico('#dopo', ''); turno(); }, 'primario'],
         ...(S.aiuto <= 3 ? [['Qual era la migliore?', () => {
           const best = C.uciObj(migliore.pv[0]), b = C.load(fenPrima);
           const bm = b.move(best);
@@ -341,23 +354,33 @@ function riprendi() {
     disegna();
     comandi();
     dico('#prima', '<span class="pensa">L\'avversario pensa…</span>');
+    $('#sc').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const t = token, fen = g.fen();
     let u;
     try {
       [u] = await Promise.all([
         mossaAvversario(motore(), fen, P.avv, g.moves({ verbose: true }).map(m => m.lan)),
-        new Promise(ok => setTimeout(ok, 500)),
+        attesa(MIA + 300),
       ]);
     } catch { return errore(); }
     if (t !== token || fen !== g.fen()) return;
     const m = g.move(C.uciObj(u));
     ultima = [m.from, m.to];
+    board.anima(m, LENTA, true);
     registra();
+    disegna();
+    let frase = '';
     if (maestro && S.aiuto <= 2) {
       const perche = C.motivi(fen, C.uciObj(u)).filter(x => ['matto', 'cattura', 'cambio', 'forchetta', 'minaccia', 'scacco', 'arrocco', 'sviluppo', 'centro'].includes(x.tag))[0];
-      const frase = perche ? { matto: 'Scacco matto.', cattura: `Ti ha preso ${C.art(m.captured || 'p')}.`, cambio: 'Propone un cambio alla pari.', forchetta: 'Attenzione: attacca due cose insieme!', minaccia: perche.testo.replace('Minacci', 'Attenzione, minaccia'), scacco: 'Ti dà scacco.', arrocco: 'Mette il re al sicuro.', sviluppo: 'Sviluppa un pezzo.', centro: 'Lotta per il centro.' }[perche.tag] : '';
-      $('#dopo').insertAdjacentHTML('beforeend', `<p class="avv">Avversario: <b>${C.ita(m.san)}</b>. ${frase}</p>`);
+      frase = perche ? { matto: 'Scacco matto.', cattura: '', cambio: 'Propone un cambio alla pari.', forchetta: 'Attenzione: attacca due cose insieme!', minaccia: perche.testo.replace('Minacci', 'Attenzione, minaccia'), scacco: 'Ti dà scacco.', arrocco: 'Mette il re al sicuro.', sviluppo: 'Sviluppa un pezzo.', centro: 'Lotta per il centro.' }[perche.tag] : '';
     }
+    const cosa = m.san.startsWith('O-O') ? 'arrocca' : `muove ${C.art(m.piece)} da ${m.from} in ${m.to}${m.captured ? ` e prende ${C.art(m.captured)}` : ''}`;
+    const riga = `<p class="avv">L'avversario ${cosa} (<b>${C.ita(m.san)}</b>). ${frase}</p>`;
+    if (maestro) $('#dopo').insertAdjacentHTML('beforeend', riga);
+    else dico('#dopo', riga);
+    dico('#prima', '');
+    await attesa(LENTA + PAUSA);
+    if (t !== token) return;
     turno();
   }
 
